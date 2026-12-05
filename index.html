@@ -1,0 +1,2192 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClipForge — AI Podcast &amp; Video Repurposer &amp; 9:16 Clip Cutter</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =====================================================================
+       CLIPFORGE VISUAL TOKENS (#08060e BACKGROUND & #9333ea ACCENTS)
+       ===================================================================== */
+    :root {
+      color-scheme: dark;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #08060e;
+      background-image:
+        radial-gradient(circle at 50% -8%, rgba(147, 51, 234, 0.36), transparent 46%),
+        radial-gradient(circle at 88% 22%, rgba(126, 34, 206, 0.16), transparent 38%),
+        radial-gradient(circle at 12% 72%, rgba(88, 28, 135, 0.16), transparent 42%);
+      color: #f5f3ff;
+      overflow-x: hidden;
+    }
+
+    .cf-card {
+      background: rgba(17, 12, 32, 0.92);
+      border: 1px solid rgba(147, 51, 234, 0.34);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.62);
+      backdrop-filter: blur(12px);
+    }
+
+    .cf-btn-primary {
+      background: linear-gradient(135deg, #9333ea 0%, #7e22ce 100%);
+      color: #ffffff;
+      border: 1px solid rgba(233, 213, 255, 0.3);
+      box-shadow: 0 10px 26px rgba(147, 51, 234, 0.38);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+
+    .cf-btn-primary:hover:not(:disabled) {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 30px rgba(168, 85, 247, 0.52);
+    }
+
+    .cf-btn-primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .cf-btn-secondary {
+      background: rgba(147, 51, 234, 0.15);
+      color: #e9d5ff;
+      border: 1px solid rgba(168, 85, 247, 0.36);
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .cf-btn-secondary:hover:not(:disabled) {
+      background: rgba(147, 51, 234, 0.26);
+      border-color: rgba(192, 132, 252, 0.65);
+      color: #ffffff;
+    }
+
+    .cf-btn-secondary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .cf-btn-stop {
+      background: linear-gradient(135deg, #b91c1c 0%, #7e22ce 100%);
+      color: #ffffff;
+      border: 1px solid rgba(254, 202, 202, 0.48);
+      box-shadow: 0 10px 26px rgba(185, 28, 28, 0.42);
+      transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+    }
+
+    .cf-btn-stop:hover:not(:disabled) {
+      filter: brightness(1.1);
+      transform: translateY(-1px);
+      box-shadow: 0 12px 30px rgba(220, 38, 38, 0.55);
+    }
+
+    .cf-btn-stop:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .cf-tone-pill {
+      background: rgba(10, 7, 20, 0.88);
+      color: #c4b5fd;
+      border: 1px solid rgba(147, 51, 234, 0.28);
+      transition: all 0.15s ease;
+    }
+
+    .cf-tone-pill:hover {
+      border-color: rgba(168, 85, 247, 0.58);
+      color: #f5f3ff;
+    }
+
+    .cf-tone-pill.is-active {
+      background: #9333ea;
+      color: #ffffff;
+      border-color: #e9d5ff;
+      box-shadow: 0 6px 18px rgba(147, 51, 234, 0.42);
+    }
+
+    .cf-input {
+      background: rgba(8, 6, 14, 0.92);
+      border: 1px solid rgba(147, 51, 234, 0.34);
+      color: #f5f3ff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .cf-input:focus {
+      outline: none;
+      border-color: #a855f7;
+      box-shadow: 0 0 0 3px rgba(147, 51, 234, 0.22);
+    }
+
+    .cf-asset-editor {
+      background: rgba(8, 6, 14, 0.88);
+      border: 1px solid rgba(147, 51, 234, 0.24);
+      color: #f3e8ff;
+      line-height: 1.55;
+      resize: vertical;
+    }
+
+    .cf-asset-editor:focus {
+      outline: none;
+      border-color: rgba(192, 132, 252, 0.65);
+    }
+
+    .cf-dropzone.is-dragover {
+      border-color: #c084fc;
+      background: rgba(147, 51, 234, 0.18);
+    }
+
+    input[type="range"] {
+      accent-color: #a855f7;
+      cursor: pointer;
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: #08060e;
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(147, 51, 234, 0.42);
+      border-radius: 999px;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(168, 85, 247, 0.68);
+    }
+  </style>
+</head>
+<body class="flex flex-col min-h-screen">
+  <!-- =====================================================================
+       1) TOP HEADER (BRAND MARK, NAV TABS & CLEAN CREDITS BADGE ONLY)
+       ===================================================================== -->
+  <header class="sticky top-0 z-30 border-b border-purple-500/20 bg-[#08060e]/92 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3 flex-wrap">
+      <!-- Brand Mark + BETA Badge -->
+      <button
+        type="button"
+        onclick="switchView('studio')"
+        class="flex items-center gap-2.5 text-left focus:outline-none"
+      >
+        <div class="w-9 h-9 rounded-xl bg-purple-600 flex items-center justify-center border border-purple-300/35 shadow-lg shadow-purple-900/50">
+          <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z" />
+          </svg>
+        </div>
+        <span class="text-lg sm:text-xl font-extrabold tracking-tight text-white">ClipForge</span>
+        <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-purple-600/25 border border-purple-400/40 text-purple-200">
+          BETA
+        </span>
+      </button>
+
+      <!-- Navigation Tabs -->
+      <nav aria-label="Main Navigation" class="flex items-center gap-1 sm:gap-1.5 flex-wrap">
+        <button
+          type="button"
+          id="nav-studio"
+          onclick="switchView('studio')"
+          class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-purple-600 text-white border border-purple-300/40 transition"
+        >
+          Repurpose Studio
+        </button>
+        <button
+          type="button"
+          id="nav-pricing"
+          onclick="switchView('pricing')"
+          class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-purple-200/80 hover:text-white hover:bg-purple-500/15 border border-transparent transition"
+        >
+          Pricing
+        </button>
+        <button
+          type="button"
+          id="nav-how"
+          onclick="switchView('how')"
+          class="px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-purple-200/80 hover:text-white hover:bg-purple-500/15 border border-transparent transition"
+        >
+          How It Works
+        </button>
+      </nav>
+
+      <!-- Clean Credits Pill Only (No +3 Credits or Reset Buttons) -->
+      <div class="flex items-center">
+        <div
+          id="credits-pill"
+          class="px-3.5 py-1.5 rounded-full text-xs font-bold bg-purple-600/20 border border-purple-400/45 text-purple-100 flex items-center gap-2"
+        >
+          <span class="w-2 h-2 rounded-full bg-purple-400 inline-block"></span>
+          <span id="credits-text">3 Credits Left</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Floating Status Toast -->
+  <div
+    id="toast-banner"
+    role="status"
+    aria-live="polite"
+    class="hidden fixed bottom-5 right-5 z-50 max-w-sm rounded-xl px-4 py-3 text-xs sm:text-sm font-medium text-purple-50 bg-[#170e2b] border border-purple-400/60 shadow-2xl"
+  ></div>
+
+  <!-- =====================================================================
+       MAIN CONTENT CONTAINER
+       ===================================================================== -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-10">
+    <!-- -------------------------------------------------------------------
+         VIEW 1: REPURPOSE STUDIO + 3) VERTICAL 9:16 CLIP CUTTER
+         ------------------------------------------------------------------- -->
+    <div id="view-studio" class="space-y-10">
+      <!-- 2) REPURPOSE STUDIO -->
+      <section class="space-y-6">
+        <div class="text-center max-w-3xl mx-auto space-y-2.5">
+          <h1 class="text-3xl sm:text-5xl font-extrabold tracking-tight text-white leading-tight">
+            Turn 1 Video Into
+            <span class="bg-gradient-to-r from-purple-200 via-purple-300 to-purple-500 bg-clip-text text-transparent">
+              Viral Clips &amp; Threads
+            </span>
+          </h1>
+          <p class="text-sm sm:text-base text-purple-200/75 max-w-2xl mx-auto">
+            Paste a video topic, notes, or full transcript to generate editable viral hooks, social threads, and newsletter issues—and trim vertical 9:16 video clips right below.
+          </p>
+        </div>
+
+        <!-- Repurpose Input Card -->
+        <div class="cf-card rounded-2xl p-4 sm:p-6 space-y-5">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div class="inline-flex rounded-xl p-1 bg-[#08060e] border border-purple-500/25 w-fit">
+              <button
+                type="button"
+                id="mode-notes-btn"
+                onclick="setInputMode('notes')"
+                class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-purple-600 text-white transition"
+              >
+                Title &amp; Notes
+              </button>
+              <button
+                type="button"
+                id="mode-transcript-btn"
+                onclick="setInputMode('transcript')"
+                class="px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-purple-200/75 hover:text-white transition"
+              >
+                Transcript / Source
+              </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onclick="loadSamplePreset()"
+                class="cf-btn-secondary rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold inline-flex items-center gap-2"
+              >
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Fill Sample Preset
+              </button>
+
+              <button
+                type="button"
+                onclick="scrollToClipCutter()"
+                class="cf-btn-secondary rounded-xl px-4 py-2 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5"
+              >
+                Jump to 9:16 Clip Cutter &darr;
+              </button>
+            </div>
+          </div>
+
+          <!-- Title & Notes Panel -->
+          <div id="panel-notes" class="space-y-3">
+            <div>
+              <label for="video-title-input" class="block text-xs font-bold uppercase tracking-wider text-purple-200/80 mb-1.5">
+                Video Title or Topic
+              </label>
+              <input
+                id="video-title-input"
+                type="text"
+                value="Why One Long Video Should Fuel a Whole Week of Clips"
+                placeholder="Enter your episode title, topic, or source summary..."
+                class="cf-input w-full rounded-xl px-4 py-2.5 text-sm font-medium"
+              />
+            </div>
+            <div>
+              <label for="video-notes-input" class="block text-xs font-bold uppercase tracking-wider text-purple-200/80 mb-1.5">
+                Key Talking Points or Notes
+              </label>
+              <textarea
+                id="video-notes-input"
+                rows="3"
+                placeholder="Jot down main takeaways, punchlines, or moments to highlight..."
+                class="cf-input w-full rounded-xl p-3.5 text-sm leading-relaxed"
+              ></textarea>
+            </div>
+          </div>
+
+          <!-- Transcript / Source Panel -->
+          <div id="panel-transcript" class="hidden space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <label for="transcript-input" class="block text-xs font-bold uppercase tracking-wider text-purple-200/80">
+                Podcast / Video Transcript or Source Text
+              </label>
+              <span id="transcript-char-count" class="text-xs font-mono text-purple-300/80">0 chars</span>
+            </div>
+            <textarea
+              id="transcript-input"
+              rows="5"
+              oninput="updateTranscriptCount()"
+              placeholder="Paste your episode transcript or source text here..."
+              class="cf-input w-full rounded-xl p-3.5 text-sm leading-relaxed"
+            ></textarea>
+          </div>
+
+          <!-- Tone & Vibe Pills + Target Niche -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 pt-1">
+            <div class="lg:col-span-8 space-y-2">
+              <span class="block text-xs font-bold uppercase tracking-wider text-purple-200/80">
+                TONE &amp; VIBE
+              </span>
+              <div class="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  data-tone="Punchy & Viral"
+                  onclick="selectTone(this.dataset.tone)"
+                  class="cf-tone-pill is-active px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold"
+                >
+                  Punchy &amp; Viral
+                </button>
+                <button
+                  type="button"
+                  data-tone="Educational & Clear"
+                  onclick="selectTone(this.dataset.tone)"
+                  class="cf-tone-pill px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold"
+                >
+                  Educational &amp; Clear
+                </button>
+                <button
+                  type="button"
+                  data-tone="Storytelling"
+                  onclick="selectTone(this.dataset.tone)"
+                  class="cf-tone-pill px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold"
+                >
+                  Storytelling
+                </button>
+                <button
+                  type="button"
+                  data-tone="Casual Creator"
+                  onclick="selectTone(this.dataset.tone)"
+                  class="cf-tone-pill px-3.5 py-2 rounded-full text-xs sm:text-sm font-semibold"
+                >
+                  Casual Creator
+                </button>
+              </div>
+            </div>
+
+            <div class="lg:col-span-4 space-y-2">
+              <label for="niche-select" class="block text-xs font-bold uppercase tracking-wider text-purple-200/80">
+                TARGET NICHE
+              </label>
+              <select
+                id="niche-select"
+                onchange="updateAssetContextBadge()"
+                class="cf-input w-full rounded-xl px-3.5 py-2.5 text-sm font-medium"
+              >
+                <option value="Lifestyle" selected>Lifestyle</option>
+                <option value="Gaming & Tech">Gaming &amp; Tech</option>
+                <option value="Business & Finance">Business &amp; Finance</option>
+                <option value="Fitness & Health">Fitness &amp; Health</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Generate Assets Button + Progress -->
+          <div class="pt-1 space-y-2.5">
+            <button
+              type="button"
+              id="generate-assets-btn"
+              onclick="handleGenerateAssets()"
+              class="cf-btn-primary w-full rounded-xl py-3.5 px-5 text-sm sm:text-base font-bold inline-flex items-center justify-center gap-2"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 3v4M3 5h4M6 17v4m-2-2h4m5-16l2.286 6.857L21 12l-5.714 2.143L13 21l-2.286-6.857L5 12l5.714-2.143L13 3z" />
+              </svg>
+              <span id="generate-assets-label">Generate Assets (1 Credit)</span>
+            </button>
+
+            <div id="repurpose-progress-wrap" class="hidden space-y-1.5">
+              <div class="flex items-center justify-between text-xs font-semibold text-purple-200">
+                <span id="repurpose-status-text">Generating assets...</span>
+                <span id="repurpose-pct-text">0%</span>
+              </div>
+              <div class="h-2 w-full rounded-full bg-purple-950/90 overflow-hidden border border-purple-500/25">
+                <div id="repurpose-progress-bar" class="h-full w-0 bg-gradient-to-r from-purple-600 via-purple-400 to-purple-300 transition-all duration-150"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Three Editable Creator Asset Cards -->
+        <div class="space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-white tracking-tight">Generated Creator Assets</h2>
+              <p class="text-xs sm:text-sm text-purple-200/70">
+                Edit Viral Hooks, Social Thread, and Newsletter Issue inline and copy with one click.
+              </p>
+            </div>
+            <span
+              id="asset-context-badge"
+              class="w-fit px-3.5 py-1.5 rounded-full text-xs font-bold bg-purple-600/20 border border-purple-400/40 text-purple-200"
+            >
+              Lifestyle &bull; Punchy &amp; Viral
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <!-- Card 1: Viral Hooks -->
+            <div class="cf-card rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-purple-400 inline-block"></span>
+                  <h3 class="text-sm sm:text-base font-bold text-white">Viral Hooks</h3>
+                </div>
+                <button
+                  type="button"
+                  id="copy-btn-hooks"
+                  onclick="copyAsset('hooks', 'copy-btn-hooks')"
+                  class="cf-btn-secondary rounded-lg px-3 py-1.5 text-xs font-bold shrink-0"
+                >
+                  Copy
+                </button>
+              </div>
+              <textarea
+                id="asset-hooks"
+                rows="12"
+                aria-label="Viral Hooks"
+                class="cf-asset-editor w-full rounded-xl p-3 text-xs sm:text-sm flex-1"
+              ></textarea>
+            </div>
+
+            <!-- Card 2: Social Thread -->
+            <div class="cf-card rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-purple-400 inline-block"></span>
+                  <h3 class="text-sm sm:text-base font-bold text-white">Social Thread</h3>
+                </div>
+                <button
+                  type="button"
+                  id="copy-btn-thread"
+                  onclick="copyAsset('thread', 'copy-btn-thread')"
+                  class="cf-btn-secondary rounded-lg px-3 py-1.5 text-xs font-bold shrink-0"
+                >
+                  Copy
+                </button>
+              </div>
+              <textarea
+                id="asset-thread"
+                rows="12"
+                aria-label="Social Thread"
+                class="cf-asset-editor w-full rounded-xl p-3 text-xs sm:text-sm flex-1"
+              ></textarea>
+            </div>
+
+            <!-- Card 3: Newsletter Issue -->
+            <div class="cf-card rounded-2xl p-4 sm:p-5 flex flex-col gap-3">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="w-2.5 h-2.5 rounded-full bg-purple-400 inline-block"></span>
+                  <h3 class="text-sm sm:text-base font-bold text-white">Newsletter Issue</h3>
+                </div>
+                <button
+                  type="button"
+                  id="copy-btn-newsletter"
+                  onclick="copyAsset('newsletter', 'copy-btn-newsletter')"
+                  class="cf-btn-secondary rounded-lg px-3 py-1.5 text-xs font-bold shrink-0"
+                >
+                  Copy
+                </button>
+              </div>
+              <textarea
+                id="asset-newsletter"
+                rows="12"
+                aria-label="Newsletter Issue"
+                class="cf-asset-editor w-full rounded-xl p-3 text-xs sm:text-sm flex-1"
+              ></textarea>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 3) VERTICAL 9:16 CLIP CUTTER + ON-DEMAND GALLERY -->
+      <section
+        id="clip-dropzone"
+        class="cf-dropzone cf-card rounded-2xl p-4 sm:p-6 space-y-5"
+      >
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3 border-b border-purple-500/20 pb-4">
+          <div>
+            <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-purple-300 mb-1">
+              <span>Vertical 9:16 Clip Cutter</span>
+              <span class="px-2 py-0.5 rounded bg-purple-600/25 border border-purple-400/35 text-[10px]">
+                VP8/Opus + Web Audio
+              </span>
+            </div>
+            <h2 class="text-xl sm:text-2xl font-extrabold text-white">
+              9:16 Clip Cutter &amp; Vertical Exporter
+            </h2>
+            <p class="text-xs sm:text-sm text-purple-200/70">
+              Drop or upload a video (.mp4, .webm, .mov) or generate a demo clip, set trim seconds and horizontal crop pan, and review/download finished clips on demand.
+            </p>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5">
+            <input
+              id="clip-file-input"
+              type="file"
+              accept=".mp4,.webm,.mov,.m4v,.ogg,video/*"
+              class="hidden"
+              onchange="handleClipUpload(event)"
+            />
+            <button
+              type="button"
+              onclick="document.getElementById('clip-file-input').click()"
+              class="cf-btn-secondary rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" />
+              </svg>
+              Upload Video
+            </button>
+
+            <button
+              type="button"
+              id="generate-demo-video-btn"
+              onclick="generateDemoVideoClip(false)"
+              class="cf-btn-primary rounded-xl px-3.5 py-2 text-xs sm:text-sm font-semibold inline-flex items-center gap-1.5"
+            >
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z" />
+              </svg>
+              <span id="generate-demo-video-label">Generate Demo Video</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+          <!-- Left: 9:16 Canvas Preview + Playback + Export / Stop Export -->
+          <div class="lg:col-span-5 flex flex-col items-center gap-4 bg-[#08060e]/85 border border-purple-500/25 rounded-2xl p-4">
+            <div class="w-full flex items-center justify-between text-xs text-purple-200/80 gap-2">
+              <span id="clip-source-label" class="truncate font-medium">Source: None</span>
+              <span class="font-mono text-purple-300 shrink-0">540&times;960 (9:16)</span>
+            </div>
+
+            <div class="w-full max-w-[260px] aspect-[9/16] rounded-2xl overflow-hidden bg-[#05040a] border-2 border-purple-500/45 shadow-2xl">
+              <canvas id="clip-canvas" width="540" height="960" class="w-full h-full block"></canvas>
+            </div>
+
+            <!-- Play / Scrub / Time -->
+            <div class="w-full flex items-center gap-2.5">
+              <button
+                type="button"
+                id="clip-play-btn"
+                onclick="toggleClipPlayback()"
+                class="cf-btn-secondary rounded-lg px-3 py-2 text-xs font-bold inline-flex items-center gap-1.5 shrink-0"
+              >
+                <span id="clip-play-icon">&#9654;</span>
+                <span id="clip-play-text">Play</span>
+              </button>
+              <input
+                id="clip-scrubber"
+                type="range"
+                min="0"
+                max="15"
+                step="0.05"
+                value="0"
+                aria-label="Scrub 9:16 clip timeline"
+                oninput="scrubClipTimeline(this.value)"
+                class="flex-1"
+              />
+              <span id="clip-time-label" class="text-xs font-mono text-purple-200/80 whitespace-nowrap">0.0s / 15.0s</span>
+            </div>
+
+            <!-- Export & Dynamic Stop Export Controls (Stop Export visible ONLY while recording) -->
+            <div class="w-full flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+              <button
+                type="button"
+                id="export-916-btn"
+                onclick="exportVerticalClip()"
+                class="cf-btn-primary flex-1 rounded-xl py-3 px-4 text-sm font-bold inline-flex items-center justify-center gap-2"
+              >
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M7 4v16M17 4v16M3 8h4m10 0h4M3 12h18M3 16h4m10 0h4M4 20h16a1 1 0 001-1V5a1 1 0 00-1-1H4a1 1 0 00-1 1v14a1 1 0 001 1z" />
+                </svg>
+                <span id="export-916-label">Export 9:16 Clip (1 Credit)</span>
+              </button>
+
+              <button
+                type="button"
+                id="stop-export-btn"
+                onclick="stopActiveExport()"
+                aria-label="Stop exporting and finalize clip now"
+                class="hidden cf-btn-stop rounded-xl py-3 px-4 text-sm font-bold inline-flex items-center justify-center gap-2 shrink-0"
+              >
+                <span class="w-2.5 h-2.5 rounded-sm bg-white inline-block shrink-0" aria-hidden="true"></span>
+                <span id="stop-export-label">Stop Export</span>
+              </button>
+            </div>
+
+            <!-- Export Progress -->
+            <div id="export-916-progress" class="hidden w-full rounded-xl bg-[#110c20] border border-purple-500/35 p-3 space-y-1.5">
+              <div class="flex items-center justify-between text-xs font-semibold text-purple-200">
+                <span id="export-916-status">Exporting 9:16 clip + audio...</span>
+                <span id="export-916-pct">0%</span>
+              </div>
+              <div class="h-2 w-full rounded-full bg-purple-950 overflow-hidden">
+                <div id="export-916-bar" class="h-full w-0 bg-gradient-to-r from-purple-600 to-purple-300 transition-all duration-150"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Right: Trim & Crop Controls -->
+          <div class="lg:col-span-7 space-y-4">
+            <div class="rounded-2xl bg-[#08060e]/85 border border-purple-500/25 p-4 space-y-4">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label for="clip-start-sec" class="block text-xs font-bold uppercase tracking-wider text-purple-200/80 mb-1.5">
+                    Start Time (sec)
+                  </label>
+                  <input
+                    id="clip-start-sec"
+                    type="number"
+                    min="0"
+                    step="0.5"
+                    value="0"
+                    onchange="updateClipTrimRange()"
+                    class="cf-input w-full rounded-xl px-3 py-2 text-sm font-mono"
+                  />
+                </div>
+                <div>
+                  <label for="clip-end-sec" class="block text-xs font-bold uppercase tracking-wider text-purple-200/80 mb-1.5">
+                    End Time (sec)
+                  </label>
+                  <input
+                    id="clip-end-sec"
+                    type="number"
+                    min="0.5"
+                    step="0.5"
+                    value="15"
+                    onchange="updateClipTrimRange()"
+                    class="cf-input w-full rounded-xl px-3 py-2 text-sm font-mono"
+                  />
+                </div>
+              </div>
+
+              <div class="space-y-1.5">
+                <div class="flex items-center justify-between text-xs">
+                  <label for="clip-pan-slider" class="font-bold uppercase tracking-wider text-purple-200/80">
+                    Horizontal Crop / Pan Focus
+                  </label>
+                  <span id="clip-pan-readout" class="font-mono font-semibold text-purple-300">50% (Center)</span>
+                </div>
+                <input
+                  id="clip-pan-slider"
+                  type="range"
+                  min="0"
+                  max="100"
+                  step="1"
+                  value="50"
+                  oninput="updateClipPan(this.value)"
+                  class="w-full"
+                />
+                <div class="flex justify-between text-[11px] text-purple-300/60">
+                  <span>0% Left</span>
+                  <span>50% Center</span>
+                  <span>100% Right</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="rounded-2xl bg-[#08060e]/85 border border-purple-500/25 p-4 space-y-2">
+              <h3 class="text-sm font-bold text-white">On-Demand Gallery &bull; No Automatic Downloads</h3>
+              <p class="text-xs sm:text-sm text-purple-200/75 leading-relaxed">
+                Drop a <code class="text-purple-200">.mp4</code>, <code class="text-purple-200">.webm</code>, or <code class="text-purple-200">.mov</code> file onto this card or click <strong>Generate Demo Video</strong>. Audio routes through <code class="text-purple-200">AudioContext</code>, <code class="text-purple-200">createMediaElementSource</code>, and a speaker-muted <code class="text-purple-200">GainNode</code> into <code class="text-purple-200">MediaStreamAudioDestinationNode</code> alongside the 540&times;960 canvas stream. Click <strong>Stop Export</strong> to finish early—finished clips appear in <strong>Exported 9:16 Clips</strong> below where you can play them and click <strong>Download</strong> manually.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Exported 9:16 Clips Gallery (On-Demand Review & Manual Download Only) -->
+        <div id="exported-916-section" class="hidden pt-4 border-t border-purple-500/20 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+            <div>
+              <h3 class="text-base sm:text-lg font-bold text-white">Exported 9:16 Clips</h3>
+              <p class="text-xs text-purple-200/70">
+                Preview rendered clips inline and click Download whenever you want to save a file.
+              </p>
+            </div>
+            <button
+              type="button"
+              id="clear-exported-clips-btn"
+              onclick="clearExportedClips()"
+              class="cf-btn-secondary rounded-lg px-3.5 py-1.5 text-xs font-bold w-fit shrink-0"
+            >
+              Clear Clips
+            </button>
+          </div>
+          <div id="exported-916-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4"></div>
+        </div>
+      </section>
+    </div>
+
+    <!-- -------------------------------------------------------------------
+         4) ZERO-CREDITS REDIRECT + 5) PRICING VIEW ($0 ACTIVE / $15 & $49 UNAVAILABLE IN BETA)
+         ------------------------------------------------------------------- -->
+    <section id="view-pricing" class="hidden space-y-6">
+      <!-- Out-of-Credits Upgrade Banner -->
+      <div
+        id="out-of-credits-banner"
+        role="alert"
+        class="hidden rounded-2xl p-4 sm:p-6 bg-gradient-to-r from-purple-950/95 via-[#1c0e38] to-purple-950/90 border border-purple-400/65 shadow-2xl flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4"
+      >
+        <div class="space-y-1.5 max-w-3xl">
+          <div class="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full bg-purple-600/30 border border-purple-300/40 text-purple-200">
+            <span class="w-2 h-2 rounded-full bg-purple-300 inline-block"></span>
+            0 Credits Remaining
+          </div>
+          <h3 class="text-lg sm:text-xl font-extrabold text-white">
+            You&apos;ve used all your Beta credits for this session.
+          </h3>
+          <p class="text-xs sm:text-sm text-purple-100/85 leading-relaxed">
+            Paid plans (<strong class="text-white">Pro Creator $15/mo</strong> and <strong class="text-white">Studio Team $49/mo</strong>) are <strong class="text-white">Unavailable in Beta</strong> while ClipForge is in free Beta testing—no real card checkout is active yet. You can select <strong class="text-white">Starter ($0/mo)</strong> below to restore 15 Beta credits and keep testing.
+          </p>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <button
+            type="button"
+            onclick="activateStarterPlan()"
+            class="cf-btn-primary rounded-xl px-4 py-2.5 text-xs sm:text-sm font-bold whitespace-nowrap"
+          >
+            Use Starter ($0/mo) &bull; 15 Credits
+          </button>
+          <button
+            type="button"
+            onclick="dismissOutOfCreditsBanner()"
+            class="px-3 py-2.5 rounded-xl text-xs font-semibold text-purple-200/75 hover:text-white hover:bg-purple-500/15 border border-purple-500/25 transition"
+          >
+            Dismiss
+          </button>
+        </div>
+      </div>
+
+      <div class="text-center max-w-2xl mx-auto space-y-2">
+        <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-purple-600/20 border border-purple-400/35 text-purple-200">
+          Beta Pricing Overview
+        </span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white">ClipForge Pricing</h2>
+        <p class="text-sm text-purple-200/75">
+          Starter ($0/mo) is active during Beta. Pro Creator ($15/mo) and Studio Team ($49/mo) are Unavailable in Beta with no real card checkout.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 items-stretch">
+        <!-- Starter ($0/mo) — ACTIVE -->
+        <div class="cf-card rounded-2xl p-6 flex flex-col justify-between space-y-6 border-2 border-purple-400">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-purple-200">Starter</span>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-purple-600 text-white">
+                Active in Beta
+              </span>
+            </div>
+            <div class="flex items-baseline gap-1">
+              <span class="text-4xl font-extrabold text-white">$0</span>
+              <span class="text-sm text-purple-200/70">/mo</span>
+            </div>
+            <p class="text-xs text-purple-200/75">
+              Active free Beta tier for testing Repurpose Studio drafts and 9:16 vertical video exports.
+            </p>
+            <ul class="space-y-2 pt-2 text-xs sm:text-sm text-purple-100/90">
+              <li>&#10003; 15 Beta credits included</li>
+              <li>&#10003; Viral Hooks, Social Thread &amp; Newsletter Issue</li>
+              <li>&#10003; 9:16 crop pan, Web Audio export &amp; Stop Export</li>
+              <li>&#10003; On-demand gallery &amp; manual clip downloads</li>
+            </ul>
+          </div>
+          <button
+            type="button"
+            onclick="activateStarterPlan()"
+            class="cf-btn-primary w-full rounded-xl py-2.5 px-4 text-sm font-bold"
+          >
+            Active — Starter ($0/mo)
+          </button>
+        </div>
+
+        <!-- Pro Creator ($15/mo) — UNAVAILABLE IN BETA -->
+        <div class="cf-card rounded-2xl p-6 flex flex-col justify-between space-y-6 opacity-80">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-purple-300">Pro Creator</span>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-purple-950/90 border border-purple-400/35 text-purple-200">
+                Unavailable in Beta
+              </span>
+            </div>
+            <div class="flex items-baseline gap-1">
+              <span class="text-4xl font-extrabold text-white">$15</span>
+              <span class="text-sm text-purple-200/70">/mo</span>
+            </div>
+            <p class="text-xs text-purple-200/75">
+              Planned for solo creators and podcasters. Unavailable in Beta—no real card checkout enabled.
+            </p>
+            <ul class="space-y-2 pt-2 text-xs sm:text-sm text-purple-100/80">
+              <li>&#8226; 100 monthly credits (planned post-Beta)</li>
+              <li>&#8226; All tones, niches &amp; editable asset cards</li>
+              <li>&#8226; Clean 9:16 video + muted-speaker Web Audio</li>
+              <li>&#8226; Checkout disabled during Beta</li>
+            </ul>
+          </div>
+          <button
+            type="button"
+            disabled
+            aria-disabled="true"
+            class="cf-btn-secondary w-full rounded-xl py-2.5 px-4 text-sm font-bold"
+          >
+            Unavailable in Beta ($15/mo)
+          </button>
+        </div>
+
+        <!-- Studio Team ($49/mo) — UNAVAILABLE IN BETA -->
+        <div class="cf-card rounded-2xl p-6 flex flex-col justify-between space-y-6 opacity-80">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-purple-300">Studio Team</span>
+              <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-purple-950/90 border border-purple-400/35 text-purple-200">
+                Unavailable in Beta
+              </span>
+            </div>
+            <div class="flex items-baseline gap-1">
+              <span class="text-4xl font-extrabold text-white">$49</span>
+              <span class="text-sm text-purple-200/70">/mo</span>
+            </div>
+            <p class="text-xs text-purple-200/75">
+              Planned for high-output channels and content teams. Unavailable in Beta—no real card checkout enabled.
+            </p>
+            <ul class="space-y-2 pt-2 text-xs sm:text-sm text-purple-100/80">
+              <li>&#8226; 500 monthly credits (planned post-Beta)</li>
+              <li>&#8226; High-volume repurposing &amp; 9:16 exports</li>
+              <li>&#8226; Early Stop Export &amp; session clip gallery</li>
+              <li>&#8226; Checkout disabled during Beta</li>
+            </ul>
+          </div>
+          <button
+            type="button"
+            disabled
+            aria-disabled="true"
+            class="cf-btn-secondary w-full rounded-xl py-2.5 px-4 text-sm font-bold"
+          >
+            Unavailable in Beta ($49/mo)
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- -------------------------------------------------------------------
+         6) HOW IT WORKS TAB
+         ------------------------------------------------------------------- -->
+    <section id="view-how" class="hidden space-y-6">
+      <div class="text-center max-w-2xl mx-auto space-y-2">
+        <span class="text-xs font-bold uppercase tracking-wider px-3 py-1 rounded-full bg-purple-600/20 border border-purple-400/35 text-purple-200">
+          Step-by-Step Guide
+        </span>
+        <h2 class="text-3xl sm:text-4xl font-extrabold text-white">How ClipForge Works</h2>
+        <p class="text-sm text-purple-200/75">
+          Everything runs locally in your browser—from repurposing scripts into creator assets to exporting 9:16 video clips with audio.
+        </p>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="cf-card rounded-2xl p-6 space-y-3">
+          <div class="w-9 h-9 rounded-xl bg-purple-600/30 border border-purple-400/45 text-purple-200 font-extrabold text-sm flex items-center justify-center">
+            1
+          </div>
+          <h3 class="text-lg font-bold text-white">Repurpose Studio</h3>
+          <p class="text-xs sm:text-sm text-purple-200/75 leading-relaxed">
+            Enter a video title, notes, or full transcript (or click <strong>Fill Sample Preset</strong>), choose your tone and niche, and click <strong>Generate Assets</strong>. Edit the resulting <strong>Viral Hooks</strong>, <strong>Social Thread</strong>, and <strong>Newsletter Issue</strong> cards directly and copy any draft with one click.
+          </p>
+        </div>
+
+        <div class="cf-card rounded-2xl p-6 space-y-3">
+          <div class="w-9 h-9 rounded-xl bg-purple-600/30 border border-purple-400/45 text-purple-200 font-extrabold text-sm flex items-center justify-center">
+            2
+          </div>
+          <h3 class="text-lg font-bold text-white">9:16 Clip Cutter &amp; Web Audio Export</h3>
+          <p class="text-xs sm:text-sm text-purple-200/75 leading-relaxed">
+            Upload a local video or generate a demo clip, set <strong>Start Time</strong> and <strong>End Time</strong> in seconds, and slide <strong>Horizontal Crop / Pan Focus</strong> (0% to 100%). Audio routes through <code class="text-purple-200">AudioContext</code>, <code class="text-purple-200">createMediaElementSource</code>, and a speaker-muted <code class="text-purple-200">GainNode</code> into <code class="text-purple-200">MediaStreamAudioDestinationNode</code> alongside the 540&times;960 canvas stream. Click <strong>Stop Export</strong> to finish early; clips appear in <strong>Exported 9:16 Clips</strong> with a manual <strong>Download</strong> button (no automatic downloads).
+          </p>
+        </div>
+
+        <div class="cf-card rounded-2xl p-6 space-y-3">
+          <div class="w-9 h-9 rounded-xl bg-purple-600/30 border border-purple-400/45 text-purple-200 font-extrabold text-sm flex items-center justify-center">
+            3
+          </div>
+          <h3 class="text-lg font-bold text-white">Beta Credits &amp; Pricing</h3>
+          <p class="text-xs sm:text-sm text-purple-200/75 leading-relaxed">
+            Generating assets or exporting a 9:16 clip uses 1 credit out of your 15 Beta credits. When credits reach 0, ClipForge redirects to <strong>Pricing</strong>, scrolls to the top, shows an out-of-credits banner, and displays a toast notice. <strong>Starter ($0/mo)</strong> is active in Beta with 15 Beta credits, while <strong>Pro Creator ($15/mo)</strong> and <strong>Studio Team ($49/mo)</strong> are <strong>Unavailable in Beta</strong> with no real card checkout.
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+        <button
+          type="button"
+          onclick="switchView('studio')"
+          class="cf-btn-primary rounded-xl px-5 py-2.5 text-sm font-bold"
+        >
+          Go to Repurpose Studio
+        </button>
+        <button
+          type="button"
+          onclick="switchView('pricing')"
+          class="cf-btn-secondary rounded-xl px-5 py-2.5 text-sm font-bold"
+        >
+          View Pricing
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Hidden Video Source Element -->
+  <video id="clip-source-video" playsinline preload="metadata" class="hidden"></video>
+
+  <!-- Footer -->
+  <footer class="border-t border-purple-500/15 py-4 text-center text-xs text-purple-200/60">
+    ClipForge Beta &bull; Starter ($0/mo) Active (15 Beta Credits) &bull; Pro Creator ($15/mo) &amp; Studio Team ($49/mo) Unavailable in Beta
+  </footer>
+
+  <!-- =====================================================================
+       APPLICATION JAVASCRIPT
+       ===================================================================== -->
+  <script>
+    const INITIAL_CREDITS = 15;
+    const SAMPLE_TITLE = "Why One Long Video Should Fuel a Whole Week of Clips";
+    const SAMPLE_NOTES =
+      "Lead with a clear payoff in the first 5 seconds, frame the speaker cleanly in 9:16, and package the core lesson into a social thread and newsletter issue.";
+    const SAMPLE_TRANSCRIPT = [
+      "Most creators spend hours editing a single long video, post it once, and let strong moments sit unused.",
+      "Treat your main episode as raw material for vertical 9:16 clips, viral hooks, social threads, and newsletter issues.",
+      "Hook viewers in the first few seconds with a concrete takeaway so they watch through the main point.",
+      "Follow up with a structured social thread and a clear newsletter breakdown for subscribers."
+    ].join(" ");
+
+    const state = {
+      credits: INITIAL_CREDITS,
+      activeView: "studio",
+      inputMode: "notes",
+      tone: "Punchy & Viral",
+      niche: "Lifestyle",
+      videoReady: false,
+      objectUrl: null,
+      duration: 15,
+      clipStart: 0,
+      clipEnd: 15,
+      panFocus: 50,
+      isPlaying: false,
+      isExporting: false,
+      stopExportRequested: false,
+      cancelExportRequested: false,
+      finishExportEarlyFn: null,
+      rafId: null,
+      audioCtx: null,
+      mediaSource: null,
+      speakerGain: null,
+      mediaDest: null,
+      exportedClips: []
+    };
+
+    const clipVideo = document.getElementById("clip-source-video");
+    const clipCanvas = document.getElementById("clip-canvas");
+    const clipCtx = clipCanvas ? clipCanvas.getContext("2d") : null;
+    const clipDropzone = document.getElementById("clip-dropzone");
+
+    if (clipVideo) {
+      clipVideo.addEventListener("error", () => {
+        const rawSrc = (clipVideo.getAttribute("src") || "").trim();
+        if (!rawSrc || rawSrc === window.location.href) {
+          state.videoReady = false;
+          return;
+        }
+        if (state.videoReady) {
+          state.videoReady = false;
+          showToast("Unsupported video format or unreadable file.");
+        }
+      });
+    }
+
+    if (clipDropzone) {
+      ["dragenter", "dragover"].forEach((eventName) => {
+        clipDropzone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          clipDropzone.classList.add("is-dragover");
+        });
+      });
+
+      ["dragleave", "drop"].forEach((eventName) => {
+        clipDropzone.addEventListener(eventName, (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          clipDropzone.classList.remove("is-dragover");
+        });
+      });
+
+      clipDropzone.addEventListener("drop", (e) => {
+        const files = e.dataTransfer && e.dataTransfer.files;
+        if (files && files.length > 0) {
+          loadVideoFile(files[0]);
+        }
+      });
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      renderCredits();
+      updateAssetContextBadge();
+
+      const titleEl = document.getElementById("video-title-input");
+      const notesEl = document.getElementById("video-notes-input");
+      const transcriptEl = document.getElementById("transcript-input");
+
+      if (titleEl) titleEl.value = SAMPLE_TITLE;
+      if (notesEl) notesEl.value = SAMPLE_NOTES;
+      if (transcriptEl) {
+        transcriptEl.value = SAMPLE_TRANSCRIPT;
+        updateTranscriptCount();
+      }
+
+      generateTailoredAssets(SAMPLE_TITLE, `${SAMPLE_NOTES} ${SAMPLE_TRANSCRIPT}`, state.niche, state.tone);
+      drawIdle916Canvas();
+      generateDemoVideoClip(true);
+    });
+
+    window.addEventListener("beforeunload", () => {
+      if (state.objectUrl) {
+        try { URL.revokeObjectURL(state.objectUrl); } catch (_) {}
+      }
+      state.exportedClips.forEach((clip) => {
+        try { URL.revokeObjectURL(clip.url); } catch (_) {}
+      });
+    });
+
+    // -----------------------------------------------------------------------
+    // NAVIGATION & ZERO-CREDITS REDIRECT
+    // -----------------------------------------------------------------------
+    function switchView(viewName) {
+      const validViews = ["studio", "pricing", "how"];
+      const target = validViews.includes(viewName) ? viewName : "studio";
+      state.activeView = target;
+
+      if (target !== "studio" && state.isPlaying) {
+        stopClipPlayback();
+      }
+      if (target !== "pricing") {
+        dismissOutOfCreditsBanner();
+      }
+
+      validViews.forEach((key) => {
+        const viewEl = document.getElementById(`view-${key}`);
+        const navEl = document.getElementById(`nav-${key}`);
+        if (viewEl) viewEl.classList.toggle("hidden", key !== target);
+        if (navEl) {
+          navEl.className =
+            key === target
+              ? "px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold bg-purple-600 text-white border border-purple-300/40 transition"
+              : "px-3 py-1.5 rounded-full text-xs sm:text-sm font-semibold text-purple-200/80 hover:text-white hover:bg-purple-500/15 border border-transparent transition";
+        }
+      });
+
+      if (target === "studio") {
+        setTimeout(() => render916Frame(), 40);
+      }
+    }
+
+    function scrollToClipCutter() {
+      switchView("studio");
+      const section = document.getElementById("clip-dropzone");
+      if (section) {
+        section.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    function showOutOfCreditsBanner() {
+      const banner = document.getElementById("out-of-credits-banner");
+      if (banner) banner.classList.remove("hidden");
+    }
+
+    function dismissOutOfCreditsBanner() {
+      const banner = document.getElementById("out-of-credits-banner");
+      if (banner) banner.classList.add("hidden");
+    }
+
+    function triggerZeroCreditsRedirect(actionLabel) {
+      switchView("pricing");
+      showOutOfCreditsBanner();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      showToast(`0 credits left for ${actionLabel} — switched to Pricing.`);
+    }
+
+    function renderCredits() {
+      const creditsText = document.getElementById("credits-text");
+      if (!creditsText) return;
+      creditsText.textContent =
+        state.credits === 1 ? "1 Credit Left" : `${state.credits} Credits Left`;
+    }
+
+    function activateStarterPlan() {
+      if (state.credits <= 0) {
+        state.credits = INITIAL_CREDITS;
+        renderCredits();
+      }
+      dismissOutOfCreditsBanner();
+      switchView("studio");
+      showToast(`Starter ($0/mo) active — ${state.credits} Beta credits available.`);
+    }
+
+    // -----------------------------------------------------------------------
+    // REPURPOSE STUDIO & WRITTEN ASSET CARDS
+    // -----------------------------------------------------------------------
+    function setInputMode(mode) {
+      state.inputMode = mode;
+      const isNotes = mode === "notes";
+      const panelNotes = document.getElementById("panel-notes");
+      const panelTranscript = document.getElementById("panel-transcript");
+      const notesBtn = document.getElementById("mode-notes-btn");
+      const transBtn = document.getElementById("mode-transcript-btn");
+
+      if (panelNotes) panelNotes.classList.toggle("hidden", !isNotes);
+      if (panelTranscript) panelTranscript.classList.toggle("hidden", isNotes);
+
+      if (notesBtn) {
+        notesBtn.className = isNotes
+          ? "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-purple-600 text-white transition"
+          : "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-purple-200/75 hover:text-white transition";
+      }
+      if (transBtn) {
+        transBtn.className = !isNotes
+          ? "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold bg-purple-600 text-white transition"
+          : "px-3.5 py-1.5 rounded-lg text-xs sm:text-sm font-semibold text-purple-200/75 hover:text-white transition";
+      }
+    }
+
+    function updateTranscriptCount() {
+      const el = document.getElementById("transcript-input");
+      const counter = document.getElementById("transcript-char-count");
+      if (el && counter) {
+        counter.textContent = `${el.value.length} chars`;
+      }
+    }
+
+    function selectTone(toneValue) {
+      state.tone = toneValue;
+      document.querySelectorAll(".cf-tone-pill").forEach((btn) => {
+        btn.classList.toggle("is-active", btn.dataset.tone === toneValue);
+      });
+      updateAssetContextBadge();
+    }
+
+    function updateAssetContextBadge() {
+      const nicheSelect = document.getElementById("niche-select");
+      const badge = document.getElementById("asset-context-badge");
+      if (nicheSelect) state.niche = nicheSelect.value;
+      if (badge) badge.textContent = `${state.niche} \u2022 ${state.tone}`;
+    }
+
+    function loadSamplePreset() {
+      const titleEl = document.getElementById("video-title-input");
+      const notesEl = document.getElementById("video-notes-input");
+      const transcriptEl = document.getElementById("transcript-input");
+
+      if (titleEl) titleEl.value = SAMPLE_TITLE;
+      if (notesEl) notesEl.value = SAMPLE_NOTES;
+      if (transcriptEl) {
+        transcriptEl.value = SAMPLE_TRANSCRIPT;
+        updateTranscriptCount();
+      }
+      updateAssetContextBadge();
+      generateTailoredAssets(SAMPLE_TITLE, `${SAMPLE_NOTES} ${SAMPLE_TRANSCRIPT}`, state.niche, state.tone);
+      showToast("Sample preset loaded.");
+    }
+
+    function handleGenerateAssets() {
+      const btn = document.getElementById("generate-assets-btn");
+      const label = document.getElementById("generate-assets-label");
+      const progWrap = document.getElementById("repurpose-progress-wrap");
+      const progBar = document.getElementById("repurpose-progress-bar");
+      const progPct = document.getElementById("repurpose-pct-text");
+      const statusText = document.getElementById("repurpose-status-text");
+
+      if (!btn || btn.disabled) return;
+
+      if (state.credits <= 0) {
+        triggerZeroCreditsRedirect("asset generation");
+        return;
+      }
+
+      const titleEl = document.getElementById("video-title-input");
+      const notesEl = document.getElementById("video-notes-input");
+      const transcriptEl = document.getElementById("transcript-input");
+
+      const titleVal = (titleEl ? titleEl.value : "").trim();
+      const notesVal = (notesEl ? notesEl.value : "").trim();
+      const transcriptVal = (transcriptEl ? transcriptEl.value : "").trim();
+
+      const activeContext =
+        state.inputMode === "notes"
+          ? `${titleVal} ${notesVal}`.trim()
+          : `${titleVal} ${transcriptVal}`.trim();
+
+      if (!activeContext) {
+        showToast("Enter a title, notes, or transcript—or click Fill Sample Preset.");
+        return;
+      }
+
+      updateAssetContextBadge();
+      state.credits = Math.max(0, state.credits - 1);
+      renderCredits();
+
+      btn.disabled = true;
+      if (label) label.textContent = "Generating...";
+      if (progWrap) progWrap.classList.remove("hidden");
+      if (progBar) progBar.style.width = "20%";
+      if (progPct) progPct.textContent = "20%";
+      if (statusText) statusText.textContent = "Drafting Viral Hooks, Social Thread & Newsletter Issue...";
+
+      const stages = [
+        { pct: 60, msg: `Adapting for ${state.niche} (${state.tone})...` },
+        { pct: 90, msg: "Polishing editable creator asset cards..." },
+        { pct: 100, msg: "Assets ready!" }
+      ];
+
+      let idx = 0;
+      const timer = setInterval(() => {
+        if (idx < stages.length) {
+          const st = stages[idx];
+          if (progBar) progBar.style.width = `${st.pct}%`;
+          if (progPct) progPct.textContent = `${st.pct}%`;
+          if (statusText) statusText.textContent = st.msg;
+          idx++;
+        } else {
+          clearInterval(timer);
+          const sourceLabel = titleVal || "Creator Episode";
+          const contextBody =
+            state.inputMode === "notes"
+              ? (notesVal || transcriptVal || SAMPLE_TRANSCRIPT)
+              : (transcriptVal || notesVal || SAMPLE_TRANSCRIPT);
+
+          generateTailoredAssets(sourceLabel, contextBody, state.niche, state.tone);
+          btn.disabled = false;
+          if (label) label.textContent = "Generate Assets (1 Credit)";
+          showToast("Generated Viral Hooks, Social Thread & Newsletter Issue.");
+          if (progWrap) {
+            setTimeout(() => progWrap.classList.add("hidden"), 900);
+          }
+        }
+      }, 150);
+    }
+
+    function splitSentences(text) {
+      const cleaned = (text || "").replace(/\s+/g, " ").trim();
+      if (!cleaned) return [SAMPLE_TRANSCRIPT];
+      const parts = cleaned.split(/(?<=[.!?])\s+/).map((p) => p.trim()).filter(Boolean);
+      return parts.length ? parts : [cleaned];
+    }
+
+    function generateTailoredAssets(titleText, contextText, niche, tone) {
+      const sents = splitSentences(contextText);
+      const s1 = sents[0];
+      const s2 = sents[1] || "Turn one strong insight into vertical 9:16 clips and written posts.";
+      const s3 = sents[2] || "Lead with clarity in the opening seconds so viewers stay for the payoff.";
+
+      const toneStyle = {
+        "Punchy & Viral": {
+          lead: "Hook",
+          cta: "Follow for more sharp clips and breakdowns."
+        },
+        "Educational & Clear": {
+          lead: "Takeaway",
+          cta: "Save this for your next recording or publishing session."
+        },
+        "Storytelling": {
+          lead: "Scene",
+          cta: "Follow along for more behind-the-scenes stories."
+        },
+        "Casual Creator": {
+          lead: "Note",
+          cta: "What clip or topic are you working on next?"
+        }
+      }[tone] || {
+        lead: "Hook",
+        cta: "Follow for more."
+      };
+
+      const hooksEl = document.getElementById("asset-hooks");
+      const threadEl = document.getElementById("asset-thread");
+      const newsEl = document.getElementById("asset-newsletter");
+
+      if (hooksEl) {
+        hooksEl.value = [
+          `1. [00:00 - 00:18] \u2022 ${niche} (${tone})`,
+          `${toneStyle.lead}: "${s1}"`,
+          `Delivery: Open with "${titleText}" and share ${s2}`,
+          `CTA: ${toneStyle.cta}`,
+          "",
+          `2. [00:18 - 00:40] \u2022 9:16 Vertical Cut`,
+          `${toneStyle.lead}: "${s3}"`,
+          `Delivery: Keep framing tight and cut straight to the main point.`,
+          `CTA: ${toneStyle.cta}`
+        ].join("\n");
+      }
+
+      if (threadEl) {
+        threadEl.value = [
+          `1/4 ${titleText} \u2014 ${s1}`,
+          "",
+          `2/4 In ${niche}: ${s2}`,
+          "",
+          `3/4 Key point: ${s3}`,
+          "",
+          `4/4 ${toneStyle.cta}`
+        ].join("\n");
+      }
+
+      if (newsEl) {
+        newsEl.value = [
+          `Subject: ${titleText} (${niche})`,
+          "",
+          "Hey there,",
+          "",
+          `Here is this issue's breakdown from "${titleText}" in a ${tone.toLowerCase()} style:`,
+          "",
+          `- ${s1}`,
+          `- ${s2}`,
+          `- ${s3}`,
+          "",
+          toneStyle.cta
+        ].join("\n");
+      }
+    }
+
+    function copyAsset(kind, btnId) {
+      const idMap = {
+        hooks: "asset-hooks",
+        thread: "asset-thread",
+        newsletter: "asset-newsletter"
+      };
+      const el = document.getElementById(idMap[kind]);
+      const btn = document.getElementById(btnId);
+      if (!el || !btn) return;
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(el.value).catch(() => copyFallback(el));
+      } else {
+        copyFallback(el);
+      }
+
+      const prev = btn.textContent;
+      btn.textContent = "Copied!";
+      showToast("Copied draft to clipboard.");
+      setTimeout(() => {
+        btn.textContent = prev;
+      }, 1400);
+    }
+
+    function copyFallback(el) {
+      el.select();
+      try {
+        document.execCommand("copy");
+      } catch (_) {}
+    }
+
+    // -----------------------------------------------------------------------
+    // VERTICAL 9:16 CLIP CUTTER, WEB AUDIO ROUTING & ON-DEMAND GALLERY
+    // -----------------------------------------------------------------------
+    function hasPlayableVideoSource() {
+      if (!clipVideo) return false;
+      const src = (clipVideo.getAttribute("src") || "").trim();
+      return Boolean(src && src !== window.location.href && !clipVideo.error);
+    }
+
+    function handleClipUpload(event) {
+      const file = event && event.target && event.target.files ? event.target.files[0] : null;
+      if (file) {
+        loadVideoFile(file);
+      }
+    }
+
+    function loadVideoFile(file) {
+      if (!file) return;
+      stopClipPlayback();
+      if (state.objectUrl) {
+        try { URL.revokeObjectURL(state.objectUrl); } catch (_) {}
+      }
+      const url = URL.createObjectURL(file);
+      state.objectUrl = url;
+      attachVideoSource(url, file.name);
+      showToast(`Loaded ${file.name}`);
+    }
+
+    function attachVideoSource(url, label) {
+      if (!url || !clipVideo) return;
+      state.videoReady = false;
+      clipVideo.removeAttribute("src");
+      clipVideo.src = url;
+      clipVideo.muted = false;
+      clipVideo.load();
+
+      clipVideo.onloadedmetadata = () => {
+        const rawDur = clipVideo.duration;
+        const dur = Number.isFinite(rawDur) && rawDur > 0 ? +rawDur.toFixed(1) : 15;
+
+        state.videoReady = true;
+        state.duration = dur;
+        state.clipStart = 0;
+        state.clipEnd = dur;
+
+        const srcLabel = document.getElementById("clip-source-label");
+        if (srcLabel) srcLabel.textContent = `Source: ${label} (${dur.toFixed(1)}s)`;
+
+        const startEl = document.getElementById("clip-start-sec");
+        const endEl = document.getElementById("clip-end-sec");
+        const scrubEl = document.getElementById("clip-scrubber");
+
+        if (startEl) {
+          startEl.max = String(dur);
+          startEl.value = "0";
+        }
+        if (endEl) {
+          endEl.max = String(dur);
+          endEl.value = String(dur);
+        }
+        if (scrubEl) {
+          scrubEl.min = "0";
+          scrubEl.max = String(dur);
+          scrubEl.value = "0";
+        }
+
+        try {
+          clipVideo.currentTime = 0;
+        } catch (_) {}
+
+        updateClipTimeLabel(0);
+        setTimeout(() => render916Frame(), 80);
+      };
+    }
+
+    // Generates a 15-second demo clip with horizontal pan markers and Web Audio tone + pulse
+    async function generateDemoVideoClip(silent = false) {
+      const btn = document.getElementById("generate-demo-video-btn");
+      const labelEl = document.getElementById("generate-demo-video-label");
+      if ((btn && btn.disabled) || state.isExporting) return;
+
+      stopClipPlayback();
+      if (btn) btn.disabled = true;
+      const oldText = labelEl ? labelEl.textContent : "Generate Demo Video";
+      if (labelEl) labelEl.textContent = "Generating...";
+      if (!silent) showToast("Generating demo video with audio...");
+
+      let actx = null;
+      let padOsc = null;
+      let beatOsc = null;
+
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx || typeof MediaRecorder === "undefined") {
+          throw new Error("AudioContext or MediaRecorder unavailable");
+        }
+
+        const demoCanvas = document.createElement("canvas");
+        demoCanvas.width = 1280;
+        demoCanvas.height = 720;
+        const dctx = demoCanvas.getContext("2d");
+
+        actx = new AudioCtx();
+        const dest = actx.createMediaStreamDestination();
+
+        padOsc = actx.createOscillator();
+        const padGain = actx.createGain();
+        padOsc.type = "triangle";
+        padOsc.frequency.value = 196;
+        padGain.gain.value = 0.04;
+        padOsc.connect(padGain);
+        padGain.connect(dest);
+        padOsc.start();
+
+        beatOsc = actx.createOscillator();
+        const beatGain = actx.createGain();
+        beatOsc.type = "sine";
+        beatOsc.frequency.value = 110;
+        beatGain.gain.value = 0.0001;
+        beatOsc.connect(beatGain);
+        beatGain.connect(dest);
+        beatOsc.start();
+
+        const stream = new MediaStream([
+          ...demoCanvas.captureStream(30).getVideoTracks(),
+          ...dest.stream.getAudioTracks()
+        ]);
+
+        const mime = pickSupportedMime();
+        const rec = mime
+          ? new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: 2500000 })
+          : new MediaRecorder(stream);
+
+        const chunks = [];
+        rec.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+
+        const totalSec = 15;
+        const startTs = performance.now();
+        let lastBeat = -1;
+        rec.start(250);
+
+        await new Promise((resolve) => {
+          function step(now) {
+            const elapsed = (now - startTs) / 1000;
+            if (elapsed >= totalSec) {
+              resolve();
+              return;
+            }
+
+            const beat = Math.floor(elapsed * 2);
+            const pulse = Math.max(0, 1 - ((elapsed * 2) % 1) * 2);
+            if (beat !== lastBeat && actx) {
+              lastBeat = beat;
+              beatOsc.frequency.setValueAtTime(beat % 4 === 0 ? 146.83 : 98.0, actx.currentTime);
+              beatGain.gain.cancelScheduledValues(actx.currentTime);
+              beatGain.gain.setValueAtTime(0.15, actx.currentTime);
+              beatGain.gain.exponentialRampToValueAtTime(0.001, actx.currentTime + 0.14);
+            }
+
+            const grad = dctx.createLinearGradient(0, 0, 1280, 720);
+            grad.addColorStop(0, "#120824");
+            grad.addColorStop(0.5, "#251049");
+            grad.addColorStop(1, "#08060e");
+            dctx.fillStyle = grad;
+            dctx.fillRect(0, 0, 1280, 720);
+
+            dctx.fillStyle = "rgba(192, 132, 252, 0.14)";
+            dctx.fillRect(90, 190, 220, 280);
+            dctx.fillRect(530, 190, 220, 280);
+            dctx.fillRect(970, 190, 220, 280);
+
+            dctx.fillStyle = "#e9d5ff";
+            dctx.font = "700 18px Inter, sans-serif";
+            dctx.textAlign = "center";
+            dctx.fillText("LEFT (0%)", 200, 235);
+            dctx.fillText("CENTER (50%)", 640, 235);
+            dctx.fillText("RIGHT (100%)", 1080, 235);
+
+            dctx.beginPath();
+            dctx.arc(640, 350, 68 + pulse * 18, 0, Math.PI * 2);
+            dctx.fillStyle = "#9333ea";
+            dctx.fill();
+
+            dctx.fillStyle = "#ffffff";
+            dctx.font = "800 20px Inter, sans-serif";
+            dctx.fillText(`DEMO ${elapsed.toFixed(1)}s`, 640, 357);
+
+            requestAnimationFrame(step);
+          }
+          requestAnimationFrame(step);
+        });
+
+        rec.stop();
+        await new Promise((r) => {
+          rec.onstop = r;
+        });
+        await new Promise((r) => setTimeout(r, 150));
+
+        if (!chunks.length) throw new Error("Empty demo chunks");
+
+        if (state.objectUrl) {
+          try { URL.revokeObjectURL(state.objectUrl); } catch (_) {}
+        }
+        const blob = new Blob(chunks, { type: rec.mimeType || mime || "video/webm" });
+        const url = URL.createObjectURL(blob);
+        state.objectUrl = url;
+        attachVideoSource(url, "ClipForge_Demo.webm");
+        if (!silent) showToast("Demo video with audio ready!");
+      } catch (err) {
+        console.warn("Demo clip generation fallback:", err);
+        state.videoReady = false;
+        drawIdle916Canvas();
+        if (!silent) showToast("Upload a local video file to preview & export.");
+      } finally {
+        try { if (padOsc) padOsc.stop(); } catch (_) {}
+        try { if (beatOsc) beatOsc.stop(); } catch (_) {}
+        try { if (actx) await actx.close(); } catch (_) {}
+        if (btn) btn.disabled = false;
+        if (labelEl) labelEl.textContent = oldText;
+      }
+    }
+
+    function updateClipTrimRange() {
+      const startEl = document.getElementById("clip-start-sec");
+      const endEl = document.getElementById("clip-end-sec");
+      if (!startEl || !endEl) return;
+
+      let s = Math.max(0, parseFloat(startEl.value) || 0);
+      let e = Math.max(s + 0.5, parseFloat(endEl.value) || state.duration);
+      if (e > state.duration) e = state.duration;
+      if (s >= e) s = Math.max(0, e - 0.5);
+
+      state.clipStart = +s.toFixed(2);
+      state.clipEnd = +e.toFixed(2);
+      startEl.value = String(state.clipStart);
+      endEl.value = String(state.clipEnd);
+
+      if (!state.isPlaying && !state.isExporting && state.videoReady && hasPlayableVideoSource()) {
+        try {
+          clipVideo.currentTime = state.clipStart;
+        } catch (_) {}
+        updateClipTimeLabel(state.clipStart);
+        setTimeout(() => render916Frame(), 60);
+      }
+    }
+
+    function updateClipPan(val) {
+      const pan = Math.max(0, Math.min(100, parseInt(val, 10) || 50));
+      state.panFocus = pan;
+      const readout = document.getElementById("clip-pan-readout");
+      if (readout) {
+        const dir = pan < 35 ? "Left" : pan > 65 ? "Right" : "Center";
+        readout.textContent = `${pan}% (${dir})`;
+      }
+      render916Frame();
+    }
+
+    function toggleClipPlayback() {
+      if (!state.videoReady || !hasPlayableVideoSource() || state.isExporting) {
+        showToast("Upload a video or generate a demo clip first.");
+        return;
+      }
+      if (state.isPlaying) {
+        stopClipPlayback();
+      } else {
+        startClipPlayback();
+      }
+    }
+
+    function startClipPlayback() {
+      if (!state.videoReady || !hasPlayableVideoSource() || state.isExporting) return;
+      try {
+        if (clipVideo.currentTime < state.clipStart || clipVideo.currentTime >= state.clipEnd - 0.05) {
+          clipVideo.currentTime = state.clipStart;
+        }
+        const p = clipVideo.play();
+        if (p && typeof p.then === "function") {
+          p.then(() => {
+            state.isPlaying = true;
+            setPlayButtonUI(true);
+            startPreviewLoop();
+          }).catch(() => {
+            stopClipPlayback();
+            showToast("Click Play again to start playback.");
+          });
+        } else {
+          state.isPlaying = true;
+          setPlayButtonUI(true);
+          startPreviewLoop();
+        }
+      } catch (_) {
+        stopClipPlayback();
+        showToast("No playable video source loaded.");
+      }
+    }
+
+    function stopClipPlayback() {
+      state.isPlaying = false;
+      try {
+        if (clipVideo) clipVideo.pause();
+      } catch (_) {}
+      setPlayButtonUI(false);
+      if (state.rafId) {
+        cancelAnimationFrame(state.rafId);
+        state.rafId = null;
+      }
+    }
+
+    function setPlayButtonUI(playing) {
+      const icon = document.getElementById("clip-play-icon");
+      const text = document.getElementById("clip-play-text");
+      if (icon) icon.innerHTML = playing ? "&#10074;&#10074;" : "&#9654;";
+      if (text) text.textContent = playing ? "Pause" : "Play";
+    }
+
+    function scrubClipTimeline(val) {
+      if (!state.videoReady || !hasPlayableVideoSource() || state.isExporting) return;
+      const t = parseFloat(val) || 0;
+      try {
+        clipVideo.currentTime = t;
+      } catch (_) {}
+      updateClipTimeLabel(t);
+      setTimeout(() => render916Frame(), 40);
+    }
+
+    function updateClipTimeLabel(sec) {
+      const cur = Math.max(0, Math.min(state.duration, sec || 0));
+      const scrubber = document.getElementById("clip-scrubber");
+      const label = document.getElementById("clip-time-label");
+      if (scrubber) scrubber.value = String(cur);
+      if (label) label.textContent = `${cur.toFixed(1)}s / ${state.duration.toFixed(1)}s`;
+    }
+
+    function startPreviewLoop() {
+      if (state.rafId) cancelAnimationFrame(state.rafId);
+      function tick() {
+        if (!state.videoReady || !hasPlayableVideoSource()) {
+          stopClipPlayback();
+          return;
+        }
+        const t = clipVideo.currentTime;
+        if (!state.isExporting && state.isPlaying && t >= state.clipEnd) {
+          try {
+            clipVideo.currentTime = state.clipStart;
+          } catch (_) {}
+        }
+        render916Frame();
+        updateClipTimeLabel(clipVideo.currentTime);
+
+        if (state.isPlaying || state.isExporting) {
+          state.rafId = requestAnimationFrame(tick);
+        }
+      }
+      state.rafId = requestAnimationFrame(tick);
+    }
+
+    function drawIdle916Canvas() {
+      if (!clipCtx || !clipCanvas) return;
+      clipCtx.fillStyle = "#08060e";
+      clipCtx.fillRect(0, 0, clipCanvas.width, clipCanvas.height);
+      clipCtx.fillStyle = "#c084fc";
+      clipCtx.font = "700 22px Inter, sans-serif";
+      clipCtx.textAlign = "center";
+      clipCtx.fillText("9:16 CLIP PREVIEW", clipCanvas.width / 2, 465);
+      clipCtx.fillStyle = "#a78bfa";
+      clipCtx.font = "400 15px Inter, sans-serif";
+      clipCtx.fillText("Upload a video or click Generate Demo Video", clipCanvas.width / 2, 498);
+      clipCtx.textAlign = "left";
+    }
+
+    function render916Frame() {
+      if (!clipCtx || !clipCanvas) return;
+      const W = clipCanvas.width;
+      const H = clipCanvas.height;
+
+      const vw = clipVideo ? clipVideo.videoWidth : 0;
+      const vh = clipVideo ? clipVideo.videoHeight : 0;
+
+      if (state.videoReady && hasPlayableVideoSource() && clipVideo.readyState >= 2 && vw > 0 && vh > 0) {
+        const targetRatio = W / H;
+        const srcRatio = vw / vh;
+        let sx = 0;
+        let sy = 0;
+        let sw = vw;
+        let sh = vh;
+
+        if (srcRatio > targetRatio) {
+          sw = vh * targetRatio;
+          const maxOffsetX = Math.max(0, vw - sw);
+          sx = (state.panFocus / 100) * maxOffsetX;
+        } else {
+          sh = vw / targetRatio;
+          sy = Math.max(0, (vh - sh) / 2);
+        }
+
+        try {
+          clipCtx.drawImage(clipVideo, sx, sy, sw, sh, 0, 0, W, H);
+          return;
+        } catch (_) {}
+      }
+
+      if (!state.isExporting) {
+        drawIdle916Canvas();
+      }
+    }
+
+    // Routes video audio into MediaStreamAudioDestinationNode while muting speaker GainNode during export
+    async function ensureClipAudioStream() {
+      if (!hasPlayableVideoSource() || !clipVideo) return null;
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) return null;
+
+      try {
+        if (!state.audioCtx) {
+          state.audioCtx = new AudioCtx();
+          state.mediaSource = state.audioCtx.createMediaElementSource(clipVideo);
+          state.speakerGain = state.audioCtx.createGain();
+          state.mediaDest = state.audioCtx.createMediaStreamDestination();
+
+          state.mediaSource.connect(state.mediaDest);
+          state.mediaSource.connect(state.speakerGain);
+          state.speakerGain.connect(state.audioCtx.destination);
+        }
+
+        if (state.speakerGain) {
+          state.speakerGain.gain.setValueAtTime(0.0, state.audioCtx.currentTime);
+        }
+
+        if (state.audioCtx.state === "suspended") {
+          await state.audioCtx.resume();
+        }
+
+        return state.mediaDest ? state.mediaDest.stream : null;
+      } catch (err) {
+        console.warn("Web Audio stream routing fallback:", err);
+        return null;
+      }
+    }
+
+    function setStopExportButtonVisible(visible, busy = false) {
+      const stopBtn = document.getElementById("stop-export-btn");
+      const stopLabel = document.getElementById("stop-export-label");
+      if (!stopBtn) return;
+      stopBtn.classList.toggle("hidden", !visible);
+      stopBtn.disabled = !visible || busy;
+      if (stopLabel) {
+        stopLabel.textContent = busy ? "Finalizing..." : "Stop Export";
+      }
+    }
+
+    function stopActiveExport() {
+      if (!state.isExporting) return;
+      state.stopExportRequested = true;
+      setStopExportButtonVisible(true, true);
+
+      const progStatus = document.getElementById("export-916-status");
+      if (progStatus) progStatus.textContent = "Stopping & finalizing recorded clip...";
+
+      try {
+        if (clipVideo && !clipVideo.paused) {
+          clipVideo.pause();
+        }
+      } catch (_) {}
+
+      if (typeof state.finishExportEarlyFn === "function") {
+        state.finishExportEarlyFn();
+      }
+    }
+
+    async function exportVerticalClip() {
+      if (!state.videoReady || !hasPlayableVideoSource() || !clipCanvas) {
+        showToast("Upload a video or generate a demo clip first.");
+        return;
+      }
+      if (state.credits <= 0) {
+        triggerZeroCreditsRedirect("9:16 clip export");
+        return;
+      }
+      if (typeof MediaRecorder === "undefined") {
+        showToast("MediaRecorder is not supported in this browser.");
+        return;
+      }
+      if (state.isExporting) return;
+
+      stopClipPlayback();
+      state.isExporting = true;
+      state.stopExportRequested = false;
+      state.cancelExportRequested = false;
+      state.finishExportEarlyFn = null;
+
+      state.credits = Math.max(0, state.credits - 1);
+      renderCredits();
+
+      const btn = document.getElementById("export-916-btn");
+      const label = document.getElementById("export-916-label");
+      const progBox = document.getElementById("export-916-progress");
+      const progStatus = document.getElementById("export-916-status");
+      const progPct = document.getElementById("export-916-pct");
+      const progBar = document.getElementById("export-916-bar");
+
+      if (btn) btn.disabled = true;
+      if (label) label.textContent = "Exporting 9:16...";
+      setStopExportButtonVisible(true, false);
+      if (progBox) progBox.classList.remove("hidden");
+      if (progBar) progBar.style.width = "0%";
+      if (progPct) progPct.textContent = "0%";
+      if (progStatus) progStatus.textContent = "Preparing 9:16 video & Web Audio stream...";
+
+      const startSec = state.clipStart;
+      const endSec = Math.max(startSec + 0.5, state.clipEnd);
+      const totalSpan = endSec - startSec;
+      const prevMuted = clipVideo.muted;
+      let recorder = null;
+      let loopRafId = null;
+
+      try {
+        clipVideo.muted = false;
+        const audioStream = await ensureClipAudioStream();
+        const videoStream = clipCanvas.captureStream(30);
+        const audioTracks = audioStream ? audioStream.getAudioTracks() : [];
+        const combinedStream = new MediaStream([...videoStream.getVideoTracks(), ...audioTracks]);
+
+        const mime = pickSupportedMime();
+        recorder = mime
+          ? new MediaRecorder(combinedStream, { mimeType: mime, videoBitsPerSecond: 3500000 })
+          : new MediaRecorder(combinedStream);
+
+        const chunks = [];
+        recorder.ondataavailable = (e) => {
+          if (e.data && e.data.size > 0) chunks.push(e.data);
+        };
+
+        clipVideo.currentTime = startSec;
+        await new Promise((resolve) => {
+          const onSeeked = () => {
+            clipVideo.removeEventListener("seeked", onSeeked);
+            resolve();
+          };
+          clipVideo.addEventListener("seeked", onSeeked);
+          setTimeout(resolve, 350);
+        });
+
+        render916Frame();
+        recorder.start(250);
+        await clipVideo.play();
+
+        await new Promise((resolve) => {
+          let settled = false;
+          const finish = () => {
+            if (settled) return;
+            settled = true;
+            if (loopRafId) {
+              cancelAnimationFrame(loopRafId);
+              loopRafId = null;
+            }
+            try {
+              if (!clipVideo.paused) clipVideo.pause();
+            } catch (_) {}
+            resolve();
+          };
+
+          state.finishExportEarlyFn = finish;
+
+          function recordLoop() {
+            if (settled) return;
+            const cur = clipVideo.currentTime;
+            const elapsed = Math.max(0, cur - startSec);
+            const pct = Math.min(100, Math.round((elapsed / totalSpan) * 100));
+
+            if (progBar) progBar.style.width = `${pct}%`;
+            if (progPct) progPct.textContent = `${pct}%`;
+            if (progStatus && !state.stopExportRequested) {
+              progStatus.textContent = `Recording 9:16 (${cur.toFixed(1)}s / ${endSec.toFixed(1)}s)`;
+            }
+
+            render916Frame();
+            updateClipTimeLabel(cur);
+
+            if (state.stopExportRequested || state.cancelExportRequested || cur >= endSec || clipVideo.ended) {
+              finish();
+              return;
+            }
+            loopRafId = requestAnimationFrame(recordLoop);
+          }
+          loopRafId = requestAnimationFrame(recordLoop);
+        });
+
+        state.finishExportEarlyFn = null;
+
+        if (recorder && recorder.state !== "inactive") {
+          recorder.stop();
+          await new Promise((r) => {
+            recorder.onstop = r;
+          });
+        }
+
+        // Flush delay so trailing MediaRecorder chunks settle cleanly
+        await new Promise((r) => setTimeout(r, 160));
+
+        if (state.cancelExportRequested) {
+          showToast("Export cancelled.");
+          return;
+        }
+
+        if (!chunks.length) {
+          showToast("No frames captured before stopping export.");
+          return;
+        }
+
+        const recordedEndSec = +Math.max(
+          startSec + 0.1,
+          Math.min(endSec, clipVideo.currentTime || endSec)
+        ).toFixed(1);
+        const finalMime = (recorder && recorder.mimeType) || mime || "video/webm";
+        const ext = finalMime.includes("mp4") ? "mp4" : "webm";
+        const blob = new Blob(chunks, { type: finalMime });
+        const url = URL.createObjectURL(blob);
+        const fileName = `clipforge_9x16_${startSec}s_${recordedEndSec}s.${ext}`;
+
+        // Add to session gallery without auto-downloading
+        state.exportedClips.unshift({
+          id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+          url,
+          ext,
+          fileName,
+          startSec,
+          endSec: recordedEndSec,
+          sizeBytes: blob.size
+        });
+        renderExportedClipsGallery();
+
+        showToast(
+          state.stopExportRequested
+            ? `Stopped & added ${fileName} to Exported 9:16 Clips.`
+            : `Added ${fileName} to Exported 9:16 Clips — click Download when ready.`
+        );
+      } catch (err) {
+        console.warn("Clip export error:", err);
+        showToast("Export failed — keep this tab active during recording.");
+      } finally {
+        if (loopRafId) cancelAnimationFrame(loopRafId);
+        state.finishExportEarlyFn = null;
+        if (state.speakerGain && state.audioCtx) {
+          try {
+            state.speakerGain.gain.setValueAtTime(0.0, state.audioCtx.currentTime);
+          } catch (_) {}
+        }
+        clipVideo.muted = prevMuted;
+        state.isExporting = false;
+        state.stopExportRequested = false;
+        state.cancelExportRequested = false;
+        setStopExportButtonVisible(false, false);
+        if (btn) btn.disabled = false;
+        if (label) label.textContent = "Export 9:16 Clip (1 Credit)";
+        if (progBox) {
+          setTimeout(() => progBox.classList.add("hidden"), 1100);
+        }
+      }
+    }
+
+    function formatFileSize(bytes) {
+      if (!Number.isFinite(bytes) || bytes <= 0) return "0 KB";
+      if (bytes < 1024 * 1024) {
+        return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+      }
+      return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+    }
+
+    function renderExportedClipsGallery() {
+      const section = document.getElementById("exported-916-section");
+      const grid = document.getElementById("exported-916-grid");
+      if (!section || !grid) return;
+
+      if (!state.exportedClips.length) {
+        section.classList.add("hidden");
+        grid.innerHTML = "";
+        return;
+      }
+
+      section.classList.remove("hidden");
+      grid.innerHTML = state.exportedClips
+        .map((clip) => {
+          const clipDur = Math.max(0.1, clip.endSec - clip.startSec).toFixed(1);
+          const sizeText = formatFileSize(clip.sizeBytes);
+          return `
+            <div class="rounded-xl bg-[#08060e]/90 border border-purple-500/35 p-3.5 flex flex-col gap-3">
+              <div class="flex items-center justify-between gap-2 text-xs">
+                <span class="font-mono font-semibold text-purple-200 truncate" title="${escapeAttr(clip.fileName)}">
+                  ${escapeHtml(clip.fileName)}
+                </span>
+                <span class="px-2 py-0.5 rounded bg-purple-600/25 border border-purple-400/35 text-purple-200 font-bold uppercase shrink-0">
+                  ${escapeHtml(clip.ext)}
+                </span>
+              </div>
+
+              <video src="${clip.url}" controls playsinline class="w-full aspect-[9/16] max-h-72 rounded-lg bg-black object-contain"></video>
+
+              <div class="flex items-center justify-between gap-2 text-[11px] font-mono text-purple-200/75">
+                <span>${clip.startSec}s &ndash; ${clip.endSec}s (${clipDur}s)</span>
+                <span>${escapeHtml(sizeText)}</span>
+              </div>
+
+              <a
+                href="${clip.url}"
+                download="${escapeAttr(clip.fileName)}"
+                class="cf-btn-primary w-full rounded-lg py-2 px-3 text-xs font-bold text-center block"
+              >
+                Download
+              </a>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function clearExportedClips() {
+      if (!state.exportedClips.length) return;
+      state.exportedClips.forEach((clip) => {
+        try { URL.revokeObjectURL(clip.url); } catch (_) {}
+      });
+      state.exportedClips = [];
+      renderExportedClipsGallery();
+      showToast("Cleared exported clips.");
+    }
+
+    // -----------------------------------------------------------------------
+    // CODEC & STRING UTILITIES
+    // -----------------------------------------------------------------------
+    function pickSupportedMime() {
+      if (typeof MediaRecorder === "undefined" || typeof MediaRecorder.isTypeSupported !== "function") {
+        return "";
+      }
+      const candidates = [
+        "video/webm;codecs=vp8,opus",
+        "video/webm;codecs=vp9,opus",
+        "video/webm",
+        "video/mp4"
+      ];
+      return candidates.find((m) => MediaRecorder.isTypeSupported(m)) || "";
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById("toast-banner");
+      if (!box) return;
+      box.textContent = msg;
+      box.classList.remove("hidden");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add("hidden");
+      }, 3000);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;");
+    }
+
+    function escapeAttr(str) {
+      return escapeHtml(str).replace(/"/g, "&quot;");
+    }
+  </script>
+</body>
+</html>
